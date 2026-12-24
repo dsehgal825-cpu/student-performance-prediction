@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %} - Student Performance Prediction{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <nav class="navbar">
+
+            <a href="{{ url_for('index') }}" class="brand-logo">
+                <span class="brand-icon">✦</span>
+
+                <span class="brand-text">
+                    Student <strong>Performance</strong> Prediction
+                </span>
+            </a>
+
+            <div class="nav-links">
+
+                <a href="{{ url_for('index') }}">Home</a>
+
+                {% if session.get('student_id') %}
+
+                    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+                    <a href="{{ url_for('prediction') }}">Prediction</a>
+
+                    <a href="{{ url_for('history') }}">History</a>
+
+                    <a href="/analytics">Analytics</a>
+
+                    <a href="{{ url_for('profile') }}">Profile</a>
+
+                    <a href="{{ url_for('edit_profile') }}">Edit Profile</a>
+
+                    <a href="{{ url_for('logout') }}" class="nav-logout">Logout</a>
+
+                {% elif session.get('admin_logged_in') %}
+
+                    <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+
+                    <a href="{{ url_for('admin_analytics') }}">Admin Analytics</a>
+
+                    <a href="{{ url_for('admin_logout') }}" class="nav-logout">Logout</a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">Login</a>
+
+                    <a href="{{ url_for('register') }}">Register</a>
+
+                    <a href="{{ url_for('admin_login') }}">Admin</a>
+
+                {% endif %}
+
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                <div class="flash-container">
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+        {% endwith %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+    <footer class="site-footer">
+        <p>
+         © 2026 Devyani Sehgal, Asha, Divya Saini
+             Student Performance Prediction System
+        </p>
+    </footer>
+
+</body>
+</html>
