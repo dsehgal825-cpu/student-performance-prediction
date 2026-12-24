@@ -1,171 +1,142 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | StudentAI</title>
+{% extends "base.html" %}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+{% block title %}Login | Student Performance Prediction{% endblock %}
 
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            padding: 20px;
-        }
+{% block content %}
 
-        .login-container {
-            width: 100%;
-            max-width: 420px;
-            background: white;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
-        }
+<div class="premium-login">
 
-        .logo {
-            text-align: center;
-            font-size: 38px;
-            margin-bottom: 10px;
-        }
+    <!-- LEFT SIDE -->
+    <div class="login-left">
 
-        h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #777;
-            margin-bottom: 28px;
-            font-size: 14px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            margin-bottom: 20px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            outline: none;
-            font-size: 15px;
-        }
-
-        input:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.12);
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 8px;
-            background: #667eea;
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #5268d5;
-        }
-
-        .message {
-            padding: 11px;
-            border-radius: 7px;
-            margin-bottom: 15px;
-            font-size: 14px;
-            background: #fff0f0;
-            color: #b42318;
-        }
-
-        .register-link {
-            text-align: center;
-            margin-top: 22px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .register-link a {
-            color: #667eea;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .register-link a:hover {
-            text-decoration: underline;
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="login-container">
-
-        <div class="logo">🎓</div>
-
-        <h2>Welcome Back!</h2>
-
-        <p class="subtitle">
-            Login to your StudentAI Account
-        </p>
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        {% for category, message in messages %}
-        <div class="message">
-            {{ message }}
+        <div class="brand">
+            <div class="brand-icon">SP</div>
+            <span>EduPredict</span>
         </div>
-        {% endfor %}
-        {% endif %}
-        {% endwith %}
 
-        <form method="POST" action="{{ url_for('login') }}">
+        <div class="left-content">
+            <span class="welcome-tag">WELCOME TO EDUPREDICT</span>
 
-            <!-- CSRF Security Token -->
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <h1>
+                Predict.<br>
+                Improve.<br>
+                <span>Achieve.</span>
+            </h1>
 
-            <label for="email">Email Address</label>
+            <p>
+                Unlock your academic potential with
+                intelligent student performance prediction.
+                Understand your progress and move towards
+                a brighter future.
+            </p>
 
-            <input type="email" id="email" name="email" placeholder="Enter your email" required autocomplete="email">
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    Smart Performance Analysis
+                </div>
 
-            <label for="password">Password</label>
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    Personalized Student Insights
+                </div>
 
-            <input type="password" id="password" name="password" placeholder="Enter your password" required
-                autocomplete="current-password">
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    Track Your Academic Progress
+                </div>
+            </div>
+        </div>
 
-            <button type="submit">
-                Login
-            </button>
+        <div class="left-footer">
+            STUDENT PERFORMANCE PREDICTION SYSTEM
+        </div>
 
-        </form>
+        <div class="decor decor-one"></div>
+        <div class="decor decor-two"></div>
 
-        <div class="register-link">
-            Don't have an account?
-            <a href="{{ url_for('register') }}">Register Here</a>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="login-right">
+
+        <div class="login-card">
+
+            <div class="login-heading">
+                <div class="login-symbol">↗</div>
+                <h2>Welcome Back!</h2>
+                <p>Login to continue your learning journey.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <div class="login-field">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        required
+                        autocomplete="email"
+                    >
+                </div>
+
+                <div class="login-field">
+                    <label for="password">Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                    <label class="password-toggle">
+                        <input
+                            type="checkbox"
+                            id="showPassword"
+                            onclick="togglePassword()"
+                        >
+                        <span>Show Password</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="premium-login-btn">
+                    Login to Account
+                    <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="login-register">
+                Don't have an account?
+                <a href="{{ url_for('register') }}">Register Here</a>
+            </div>
+
+            <div class="login-home">
+                <a href="{{ url_for('index') }}">← Back to Home</a>
+            </div>
+
+        </div>
+
+        <div class="right-footer">
+            © Student Performance Prediction
         </div>
 
     </div>
 
-</body>
+</div>
 
-</html>
+<script>
+function togglePassword() {
+    const passwordField = document.getElementById("password");
+
+    passwordField.type =
+        passwordField.type === "password" ? "text" : "password";
+}
+</script>
+
+{% endblock %}

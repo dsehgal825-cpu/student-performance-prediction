@@ -1,226 +1,157 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>Register | EduPredict</title>
+{% block title %}Create Account | EduPredict{% endblock %}
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: Arial, sans-serif;
-        }
+{% block content %}
 
-        body {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-        }
+<section class="register-page">
 
-        .register-container {
-            width: 100%;
-            max-width: 440px;
-            background: white;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
-        }
+    <div class="register-left">
 
-        .logo {
-            text-align: center;
-            font-size: 32px;
-            margin-bottom: 10px;
-        }
-
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 8px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #777;
-            margin-bottom: 25px;
-            font-size: 14px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: bold;
-            font-size: 14px;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 15px;
-            outline: none;
-        }
-
-        input:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.12);
-        }
-
-        .register-btn {
-            width: 100%;
-            padding: 14px;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .register-btn:hover {
-            opacity: 0.9;
-            transform: translateY(-2px);
-        }
-
-        .login-link {
-            text-align: center;
-            margin-top: 22px;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .login-link a {
-            color: #667eea;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .flash-message {
-            padding: 12px;
-            border-radius: 7px;
-            margin-bottom: 15px;
-            font-size: 14px;
-        }
-
-        .success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .danger {
-            background: #f8d7da;
-            color: #721c24;
-        }
-
-        .warning {
-            background: #fff3cd;
-            color: #856404;
-        }
-
-        @media(max-width: 480px) {
-            .register-container {
-                padding: 25px 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="register-container">
-
-        <div class="logo">🎓</div>
-
-        <h1>Create Account</h1>
-
-        <p class="subtitle">
-            Join the EduPredict Student Performance System
-        </p>
-
-        <!-- Flash Messages -->
-
-        {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        {% for category, message in messages %}
-
-        <div class="flash-message {{ category }}">
-            {{ message }}
+        <div class="register-brand">
+            <div class="register-brand-icon">🎓</div>
+            <span>EduPredict</span>
         </div>
 
-        {% endfor %}
-        {% endif %}
-        {% endwith %}
+        <div class="register-welcome">
+            <span class="register-tag">JOIN EDUPREDICT</span>
 
+            <h1>Start Your<br><span>Learning Journey.</span></h1>
 
-        <!-- Registration Form -->
+            <p>
+                Create your account and explore a smarter way
+                to understand student academic performance.
+            </p>
 
-        <form method="POST" action="{{ url_for('register') }}">
+            <div class="register-benefits">
+                <div><span>✓</span> Easy student registration</div>
+                <div><span>✓</span> Personal student dashboard</div>
+                <div><span>✓</span> Performance prediction system</div>
+            </div>
+        </div>
 
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="register-left-footer">
+            Learn. Improve. Achieve.
+        </div>
 
-            <div class="form-group">
+        <div class="register-circle circle-one"></div>
+        <div class="register-circle circle-two"></div>
 
-                <label for="name">Full Name</label>
+    </div>
 
-                <input type="text" id="name" name="name" placeholder="Enter your full name" required
-                    autocomplete="name">
+    <div class="register-right">
 
+        <div class="register-form-card">
+
+            <div class="register-heading">
+                <span class="register-form-icon">✦</span>
+                <h2>Create Account</h2>
+                <p>Enter your details to get started.</p>
             </div>
 
+            <form method="POST" action="{{ url_for('register') }}">
 
-            <div class="form-group">
+                <div class="register-field">
+                    <label for="name">Full Name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
 
-                <label for="email">Email Address</label>
+                <div class="register-field">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
 
-                <input type="email" id="email" name="email" placeholder="Enter your email" required
-                    autocomplete="email">
+                <div class="register-field">
+                    <label for="password">Password</label>
 
+                    <div class="register-password">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create your password"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            onclick="toggleRegisterPassword('password', this)"
+                        >Show</button>
+                    </div>
+                    <small>Use at least 8 characters.</small>
+                </div>
+
+                <div class="register-field">
+                    <label for="confirm_password">Confirm Password</label>
+
+                    <div class="register-password">
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Enter your password again"
+                            minlength="8"
+                            autocomplete="new-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            onclick="toggleRegisterPassword('confirm_password', this)"
+                        >Show</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="register-submit">
+                    Create My Account <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="register-login">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login Here</a>
             </div>
 
-
-            <div class="form-group">
-
-                <label for="password">Password</label>
-
-                <input type="password" id="password" name="password" placeholder="Minimum 8 characters" minlength="8"
-                    required autocomplete="new-password">
-
-            </div>
-
-
-            <button type="submit" class="register-btn">
-                Create Account
-            </button>
-
-        </form>
-
-
-        <div class="login-link">
-
-            Already have an account?
-
-            <a href="{{ url_for('login') }}">
-                Login Here
+            <a href="{{ url_for('index') }}" class="register-home">
+                ← Back to Home
             </a>
 
         </div>
 
     </div>
 
-</body>
+</section>
 
-</html>
+<script>
+function toggleRegisterPassword(inputId, button) {
+    const input = document.getElementById(inputId);
+
+    if (input.type === "password") {
+        input.type = "text";
+        button.textContent = "Hide";
+    } else {
+        input.type = "password";
+        button.textContent = "Show";
+    }
+}
+</script>
+
+{% endblock %}

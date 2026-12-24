@@ -1,0 +1,206 @@
+
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard | Student Performance Prediction{% endblock %}
+
+{% block content %}
+
+<section class="dashboard-container">
+
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome to Student Performance Prediction Admin Panel</p>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="dashboard-cards">
+
+        <div class="dashboard-card">
+            <div style="font-size:40px;">👨‍🎓</div>
+            <h3>Total Students</h3>
+            <h2>{{ total_students }}</h2>
+        </div>
+
+        <div class="dashboard-card">
+            <div style="font-size:40px;">📊</div>
+            <h3>Total Predictions</h3>
+            <h2>{{ total_predictions }}</h2>
+        </div>
+
+    </div>
+
+    <!-- ADMIN CONTROL PANEL -->
+    <div class="dashboard-action">
+
+        <h2>Admin Control Panel</h2>
+
+        <p>Manage student records and performance reports.</p>
+
+        <div class="dashboard-buttons">
+
+            <a href="{{ url_for('admin_analytics') }}" class="btn">
+                View Performance Analytics
+            </a>
+
+            <a href="{{ url_for('download_report') }}" class="btn">
+                Download Excel Report
+            </a>
+
+            <a href="{{ url_for('admin_logout') }}" class="btn">
+                Admin Logout
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- REGISTERED STUDENTS -->
+    <div class="history-card" style="margin-top:40px;">
+
+        <h2 style="color:#6044c6; margin-bottom:20px;">
+            Registered Students
+        </h2>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="studentSearch"
+                placeholder="Search student by name or email..."
+                onkeyup="searchTable('studentSearch','studentTable')"
+            >
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="history-table" id="studentTable">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for student in students %}
+
+                    <tr>
+                        <td>{{ student.id }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.created_at or 'N/A' }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="4">No students registered yet.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- STUDENT PREDICTION RECORDS -->
+    <div class="history-card" style="margin-top:40px;">
+
+        <h2 style="color:#6044c6; margin-bottom:20px;">
+            All Student Predictions
+        </h2>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="predictionSearch"
+                placeholder="Search student prediction..."
+                onkeyup="searchTable('predictionSearch','predictionTable')"
+            >
+        </div>
+
+        <div class="table-wrapper">
+
+            <table class="history-table" id="predictionTable">
+
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Study Hours</th>
+                        <th>Attendance</th>
+                        <th>Previous Marks</th>
+                        <th>Predicted Marks</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in predictions %}
+
+                    <tr>
+                        <td>{{ record.student_name }}</td>
+                        <td>{{ record.student_email }}</td>
+                        <td>{{ record.study_hours }}</td>
+                        <td>{{ record.attendance }}%</td>
+                        <td>{{ record.previous_marks }}</td>
+                        <td>{{ record.predicted_marks }}</td>
+                        <td>{{ record.category }}</td>
+                        <td>{{ record.created_at or 'N/A' }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8">No prediction records found.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SEARCH FUNCTION -->
+<script>
+
+function searchTable(inputId, tableId) {
+
+    let input = document.getElementById(inputId);
+    let filter = input.value.toLowerCase();
+
+    let table = document.getElementById(tableId);
+    let rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+
+        let rowText = rows[i].innerText.toLowerCase();
+
+        if (rowText.includes(filter)) {
+            rows[i].style.display = "";
+        } else {
+            rows[i].style.display = "none";
+        }
+
+    }
+
+}
+
+</script>
+
+{% endblock %}

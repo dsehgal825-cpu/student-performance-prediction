@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Login | Student Performance Prediction{% endblock %}
+
+{% block content %}
+
+<div class="auth-container">
+    <div class="auth-card">
+
+        <div class="auth-header">
+            <h2>Admin Login</h2>
+            <p>Login to access Admin Dashboard</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('admin_login') }}">
+
+            <div class="form-group">
+                <label>Admin Email</label>
+                <input type="email" name="email"
+                       placeholder="Enter admin email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Admin Username</label>
+                <input type="text" name="username"
+                       placeholder="Enter admin username" required>
+            </div>
+
+            <div class="form-group">
+                <label>Admin Password</label>
+                <input type="password" name="password"
+                       placeholder="Enter admin password" required>
+            </div>
+
+            <button type="submit" class="btn register-btn">
+                Login as Admin
+            </button>
+
+        </form>
+
+        <div class="auth-links">
+            <a href="{{ url_for('home') }}">Back to Home</a>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

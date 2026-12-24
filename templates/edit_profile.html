@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}Edit Profile | EduPredict{% endblock %}
+
+{% block content %}
+
+<section class="edit-profile-page">
+
+    <div class="edit-profile-heading">
+        <span>ACCOUNT SETTINGS</span>
+        <h2>Edit Your Profile</h2>
+        <p>Keep your student account information up to date.</p>
+    </div>
+
+    <div class="edit-profile-card">
+
+        <div class="edit-profile-side">
+
+            <div class="edit-profile-avatar">🎓</div>
+
+            <h2>{{ student.name }}</h2>
+
+            <p>EduPredict Student</p>
+
+            <div class="edit-side-divider"></div>
+
+            <div class="edit-side-info">
+                <span>✦</span>
+                Update your personal details to keep your account information accurate.
+            </div>
+
+            <div class="edit-side-footer">
+                Learn. Improve. Achieve.
+            </div>
+
+        </div>
+
+        <div class="edit-profile-form-area">
+
+            <div class="edit-form-heading">
+                <h3>Personal Information</h3>
+                <p>Update the details below and save your changes.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('edit_profile') }}">
+
+                <div class="edit-profile-field">
+                    <label for="name">Full Name</label>
+
+                    <div class="edit-input-wrap">
+                        <span>👤</span>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            value="{{ student.name }}"
+                            placeholder="Enter your full name"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="edit-profile-field">
+                    <label for="email">Email Address</label>
+
+                    <div class="edit-input-wrap">
+                        <span>✉️</span>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            value="{{ student.email }}"
+                            placeholder="Enter your email address"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="edit-save-btn">
+                    Save Changes <span>→</span>
+                </button>
+
+            </form>
+
+            <div class="edit-profile-links">
+                <a href="{{ url_for('profile') }}">← Back to My Profile</a>
+                <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

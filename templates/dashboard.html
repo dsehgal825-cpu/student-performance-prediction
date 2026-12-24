@@ -1,1225 +1,178 @@
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#171b36">
+{% extends "base.html" %}
 
-    <title>Student Dashboard | StudentAI</title>
+{% block title %}Dashboard | Student Performance Prediction{% endblock %}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% block content %}
 
-    <style>
-        :root {
-            --primary: #6d5dfc;
-            --primary-dark: #5142d9;
-            --bg: #f5f6fc;
-            --text: #20243a;
-            --muted: #8990a5;
-            --sidebar: #171b36;
-            --white: #ffffff;
-            --border: #edf0f7;
-            --green: #16a36a;
-            --red: #e05260;
-        }
+<section class="edu-dashboard">
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
+    <!-- Welcome Banner -->
+    <div class="dashboard-welcome">
 
-        html {
-            scroll-behavior: smooth;
-        }
+        <div class="welcome-content">
+            <span class="welcome-tag">STUDENT DASHBOARD</span>
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
+            <h1>
+                Welcome Back,
+                <span>{{ session.get('user_name', 'Student') }}!</span>
+            </h1>
 
-        a {
-            text-decoration: none;
-        }
-
-        /* DESKTOP SIDEBAR */
-
-        .sidebar {
-            width: 255px;
-            height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 100;
-            background: var(--sidebar);
-            padding: 27px 18px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            color: white;
-            font-size: 23px;
-            font-weight: 800;
-            margin: 0 8px 45px;
-        }
-
-        .logo span {
-            color: #a99cff;
-        }
-
-        .logo-icon {
-            width: 42px;
-            height: 42px;
-            display: grid;
-            place-items: center;
-            background: linear-gradient(135deg, #6655ed, #a855f7);
-            border-radius: 13px;
-            font-size: 21px;
-        }
-
-        .nav-title {
-            color: #8990ad;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            padding: 0 13px;
-            margin-bottom: 14px;
-        }
-
-        .nav-links {
-            display: flex;
-            flex-direction: column;
-            gap: 9px;
-        }
-
-        .nav-links a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 13px;
-            color: #c4c8dc;
-            font-size: 13px;
-            font-weight: 500;
-            border-radius: 11px;
-            transition: .25s;
-            white-space: nowrap;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active {
-            background: linear-gradient(100deg, #5142d9, #8272ef);
-            color: white;
-        }
-
-        .nav-icon {
-            font-size: 17px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-        }
-
-        .logout {
-            display: block;
-            padding: 14px;
-            color: #ffb4bd;
-            background: rgba(239, 68, 68, .13);
-            border-radius: 11px;
-            text-align: center;
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* MAIN */
-
-        .main {
-            margin-left: 255px;
-            padding: 32px 38px;
-            max-width: 1700px;
-            min-width: 0;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 27px;
-        }
-
-        .topbar h2 {
-            font-size: 22px;
-        }
-
-        .topbar p {
-            color: var(--muted);
-            font-size: 12px;
-            margin-top: 6px;
-        }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 15px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 13px;
-        }
-
-        .avatar {
-            width: 39px;
-            height: 39px;
-            display: grid;
-            place-items: center;
-            border-radius: 50%;
-            color: white;
-            font-weight: 800;
-            background: linear-gradient(135deg, #6555ec, #9877f7);
-        }
-
-        .profile strong {
-            font-size: 12px;
-        }
-
-        .profile small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 4px;
-        }
-
-        /* HERO */
-
-        .hero {
-            position: relative;
-            overflow: hidden;
-            padding: 37px;
-            border-radius: 22px;
-            color: white;
-            background: linear-gradient(115deg, #3930a7, #6659e8 60%, #9875f5);
-            box-shadow: 0 12px 30px rgba(79, 70, 229, .16);
-            margin-bottom: 25px;
-        }
-
-        .hero::after {
-            content: "";
-            position: absolute;
-            width: 250px;
-            height: 250px;
-            right: -75px;
-            top: -100px;
-            border: 38px solid rgba(255, 255, 255, .09);
-            border-radius: 50%;
-        }
-
-        .hero-content {
-            position: relative;
-            z-index: 2;
-            max-width: 600px;
-        }
-
-        .hero-tag {
-            display: inline-block;
-            padding: 8px 12px;
-            margin-bottom: 17px;
-            border-radius: 30px;
-            background: rgba(255, 255, 255, .16);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-
-        .hero h1 {
-            font-size: 29px;
-            line-height: 1.4;
-            margin-bottom: 10px;
-            color: white;
-        }
-
-        .hero p {
-            color: #e9e8ff;
-            font-size: 13px;
-            line-height: 1.8;
-            margin-bottom: 21px;
-        }
-
-        .primary-btn {
-            display: inline-block;
-            padding: 13px 19px;
-            background: white;
-            color: #5142d9;
-            border-radius: 10px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: .2s;
-        }
-
-        .primary-btn:hover {
-            transform: translateY(-3px);
-        }
-
-        /* STATISTICS */
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 25px;
-        }
-
-        .stat-card {
-            padding: 23px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 17px;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, .035);
-            transition: .25s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .stat-icon {
-            width: 43px;
-            height: 43px;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            font-size: 20px;
-            margin-bottom: 16px;
-        }
-
-        .purple {
-            background: #ede9fe;
-        }
-
-        .blue {
-            background: #dbeafe;
-        }
-
-        .green {
-            background: #dcfce7;
-        }
-
-        .stat-card p {
-            color: var(--muted);
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: .5px;
-        }
-
-        .stat-card h2 {
-            font-size: 27px;
-            margin: 9px 0 5px;
-        }
-
-        .stat-card small {
-            color: var(--muted);
-            font-size: 10px;
-        }
-
-        /* SECTION */
-
-        .section-card {
-            padding: 25px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 18px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 18px rgba(15, 23, 42, .035);
-            min-width: 0;
-        }
-
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 21px;
-        }
-
-        .section-heading h2 {
-            font-size: 17px;
-        }
-
-        .section-heading span {
-            color: var(--muted);
-            font-size: 11px;
-        }
-
-        /* LATEST PREDICTION */
-
-        .prediction-box {
-            display: grid;
-            grid-template-columns: 1fr 1.3fr;
-            gap: 20px;
-        }
-
-        .performance-box {
-            padding: 24px;
-            border-radius: 15px;
-            background: linear-gradient(140deg, #eef2ff, #f5f3ff);
-            border: 1px solid #e0e7ff;
-        }
-
-        .performance-box small {
-            color: #64748b;
-            font-size: 10px;
-            font-weight: 700;
-        }
-
-        .performance-box h2 {
-            color: #5142d9;
-            font-size: 29px;
-            margin: 15px 0 9px;
-            overflow-wrap: anywhere;
-        }
-
-        .performance-box p {
-            color: #64748b;
-            font-size: 11px;
-            line-height: 1.7;
-        }
-
-        .detail-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .detail-item {
-            padding: 17px;
-            background: #f8f9fd;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            min-width: 0;
-        }
-
-        .detail-item small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            margin-bottom: 9px;
-        }
-
-        .detail-item strong {
-            font-size: 18px;
-            overflow-wrap: anywhere;
-        }
-
-        /* IMPROVEMENT TRACKER */
-
-        .tracker-note {
-            color: var(--muted);
-            font-size: 11px;
-            line-height: 1.7;
-            margin-top: 15px;
-        }
-
-        .tracker-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 13px;
-        }
-
-        .tracker-item {
-            padding: 17px;
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            background: #fafaff;
-            min-width: 0;
-        }
-
-        .tracker-item small {
-            display: block;
-            color: var(--muted);
-            font-size: 10px;
-            margin-bottom: 8px;
-        }
-
-        .tracker-item strong {
-            font-size: 21px;
-        }
-
-        .positive {
-            color: var(--green);
-        }
-
-        .negative {
-            color: var(--red);
-        }
-
-        .neutral {
-            color: #64748b;
-        }
-
-        .suggestion-list {
-            display: grid;
-            gap: 11px;
-        }
-
-        .suggestion-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 11px;
-            padding: 14px;
-            background: #f8f9ff;
-            border: 1px solid #ecebff;
-            border-radius: 12px;
-        }
-
-        .suggestion-item span {
-            font-size: 18px;
-        }
-
-        .suggestion-item p {
-            color: #586078;
-            font-size: 12px;
-            line-height: 1.7;
-        }
-
-        /* EXPLORE */
-
-        .explore-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .explore-item {
-            display: block;
-            padding: 20px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            transition: .25s;
-        }
-
-        .explore-item:hover {
-            transform: translateY(-4px);
-            border-color: #c7d2fe;
-            background: #fafaff;
-        }
-
-        .explore-icon {
-            font-size: 25px;
-            margin-bottom: 13px;
-        }
-
-        .explore-item h3 {
-            color: #334155;
-            font-size: 13px;
-            margin-bottom: 8px;
-        }
-
-        .explore-item p {
-            color: var(--muted);
-            font-size: 10px;
-            line-height: 1.7;
-        }
-
-        /* EMPTY STATE */
-
-        .empty-state {
-            padding: 32px 15px;
-            text-align: center;
-            background: #f8f9fd;
-            border-radius: 14px;
-        }
-
-        .empty-state div {
-            font-size: 38px;
-            margin-bottom: 12px;
-        }
-
-        .empty-state h3 {
-            font-size: 16px;
-            margin-bottom: 8px;
-        }
-
-        .empty-state p {
-            color: var(--muted);
-            font-size: 12px;
-            margin-bottom: 17px;
-        }
-
-        .footer {
-            text-align: center;
-            padding: 18px 10px;
-            color: #9aa1b4;
-            font-size: 10px;
-        }
-
-        /* TABLET */
-
-        @media (max-width: 1000px) {
-            .main {
-                padding: 25px;
-            }
-
-            .stats {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
-            .explore-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        /* MOBILE */
-
-        @media (max-width: 700px) {
-
-            body {
-                overflow-x: hidden;
-            }
-
-            .sidebar {
-                width: 100% !important;
-                height: auto !important;
-                min-height: 0 !important;
-                position: relative !important;
-                top: auto !important;
-                left: auto !important;
-                padding: 13px 12px 12px !important;
-                display: block !important;
-                border-bottom: 1px solid rgba(255, 255, 255, .1);
-            }
-
-            .logo {
-                margin: 0 5px 12px;
-                font-size: 21px;
-                justify-content: center;
-            }
-
-            .logo-icon {
-                width: 36px;
-                height: 36px;
-                font-size: 18px;
-            }
-
-            .nav-title {
-                display: none !important;
-            }
-
-            .nav-links {
-                display: flex !important;
-                flex-direction: row !important;
-                flex-wrap: nowrap !important;
-                gap: 8px;
-                overflow-x: auto !important;
-                overflow-y: hidden;
-                padding: 2px 1px 8px;
-                scrollbar-width: none;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .nav-links::-webkit-scrollbar {
-                display: none;
-            }
-
-            .nav-links a {
-                display: flex !important;
-                flex: 0 0 auto !important;
-                width: auto !important;
-                gap: 6px;
-                padding: 11px 13px !important;
-                font-size: 11px !important;
-                border-radius: 10px;
-                white-space: nowrap;
-            }
-
-            .nav-icon {
-                display: inline !important;
-                font-size: 13px;
-            }
-
-            .sidebar-bottom {
-                margin-top: 5px;
-            }
-
-            .logout {
-                display: inline-block;
-                padding: 9px 14px;
-                font-size: 11px;
-            }
-
-            .main {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 17px 14px !important;
-            }
-
-            .topbar {
-                align-items: center;
-                margin-bottom: 19px;
-                gap: 10px;
-            }
-
-            .topbar h2 {
-                font-size: 18px;
-            }
-
-            .topbar p {
-                font-size: 10px;
-                line-height: 1.5;
-            }
-
-            .profile {
-                padding: 6px 9px;
-                gap: 7px;
-            }
-
-            .avatar {
-                width: 33px;
-                height: 33px;
-                font-size: 12px;
-            }
-
-            .profile strong {
-                font-size: 10px;
-            }
-
-            .profile small {
-                display: none;
-            }
-
-            .hero {
-                padding: 23px 19px;
-                border-radius: 17px;
-                margin-bottom: 18px;
-            }
-
-            .hero-tag {
-                font-size: 8px;
-                padding: 7px 9px;
-            }
-
-            .hero h1 {
-                font-size: 22px;
-                line-height: 1.4;
-            }
-
-            .hero p {
-                font-size: 12px;
-                line-height: 1.7;
-            }
-
-            .primary-btn {
-                padding: 12px 14px;
-                font-size: 11px;
-            }
-
-            .stats {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 11px;
-                margin-bottom: 18px;
-            }
-
-            .stat-card {
-                padding: 15px;
-                border-radius: 14px;
-            }
-
-            .stat-icon {
-                width: 35px;
-                height: 35px;
-                font-size: 17px;
-                margin-bottom: 12px;
-            }
-
-            .stat-card p {
-                font-size: 9px;
-            }
-
-            .stat-card h2 {
-                font-size: 22px;
-            }
-
-            .stat-card small {
-                font-size: 9px;
-            }
-
-            .section-card {
-                padding: 17px 14px;
-                margin-bottom: 17px;
-                border-radius: 15px;
-            }
-
-            .section-heading {
-                align-items: flex-start;
-                margin-bottom: 16px;
-            }
-
-            .section-heading h2 {
-                font-size: 14px;
-                line-height: 1.5;
-            }
-
-            .section-heading span {
-                font-size: 9px;
-            }
-
-            .prediction-box {
-                grid-template-columns: 1fr;
-                gap: 12px;
-            }
-
-            .performance-box {
-                padding: 19px;
-            }
-
-            .performance-box h2 {
-                font-size: 25px;
-            }
-
-            .detail-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 9px;
-            }
-
-            .detail-item {
-                padding: 13px 11px;
-            }
-
-            .detail-item strong {
-                font-size: 16px;
-            }
-
-            .tracker-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 9px;
-            }
-
-            .tracker-item {
-                padding: 13px 10px;
-            }
-
-            .tracker-item strong {
-                font-size: 18px;
-            }
-
-            .suggestion-item {
-                padding: 12px;
-            }
-
-            .suggestion-item p {
-                font-size: 11px;
-            }
-
-            .explore-grid {
-                grid-template-columns: 1fr;
-                gap: 10px;
-            }
-
-            .explore-item {
-                padding: 16px;
-            }
-
-            .explore-icon {
-                font-size: 21px;
-                margin-bottom: 8px;
-            }
-
-            .explore-item h3 {
-                font-size: 12px;
-            }
-
-            .explore-item p {
-                font-size: 10px;
-            }
-        }
-
-        @media (max-width: 380px) {
-
-            .topbar {
-                align-items: flex-start;
-            }
-
-            .profile {
-                max-width: 125px;
-            }
-
-            .profile strong {
-                overflow-wrap: anywhere;
-            }
-
-            .stats {
-                grid-template-columns: 1fr;
-            }
-
-            .hero h1 {
-                font-size: 20px;
-            }
-
-            .detail-grid,
-            .tracker-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <!-- SIDEBAR / MOBILE NAVIGATION -->
-
-    <aside class="sidebar">
-
-        <div class="logo">
-            <div class="logo-icon">🎓</div>
-            <div>Student<span>AI</span></div>
-        </div>
-
-        <div class="nav-title">MAIN MENU</div>
-
-        <nav class="nav-links">
-
-            <a href="{{ url_for('dashboard') }}" class="active">
-                <span class="nav-icon">🏠</span>
-                Dashboard
-            </a>
-
-            <a href="{{ url_for('prediction') }}">
-                <span class="nav-icon">🤖</span>
-                Predict Performance
-            </a>
-
-            <a href="{{ url_for('history') }}">
-                <span class="nav-icon">📋</span>
-                Prediction History
-            </a>
-
-            <a href="{{ url_for('analytics') }}">
-                <span class="nav-icon">📊</span>
-                Analytics
-            </a>
-
-            <a href="{{ url_for('download_report') }}">
-                <span class="nav-icon">📥</span>
-                Download Report
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-            <a href="{{ url_for('logout') }}" class="logout">
-                ↪ Logout
-            </a>
-        </div>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-
-    <main class="main">
-
-        <!-- TOPBAR -->
-
-        <header class="topbar">
-
-            <div>
-                <h2>Student Dashboard</h2>
-                <p>Monitor your academic performance and progress.</p>
-            </div>
-
-            <div class="profile">
-
-                <div class="avatar">
-                    {{ name[0]|upper if name else 'S' }}
-                </div>
-
-                <div>
-                    <strong>{{ name|title if name else 'Student' }}</strong>
-                    <small>Student Account</small>
-                </div>
-
-            </div>
-
-        </header>
-
-        <!-- WELCOME HERO -->
-
-        <section class="hero">
-
-            <div class="hero-content">
-
-                <div class="hero-tag">
-                    ✦ YOUR PERSONAL ACADEMIC SPACE
-                </div>
-
-                <h1>Welcome, {{ name|title if name else 'Student' }}! 👋</h1>
-
-                <p>
-                    Track your academic progress, discover useful insights
-                    and work towards your learning goals with StudentAI.
-                </p>
-
-                <a href="{{ url_for('prediction') }}" class="primary-btn">
-                    Generate New Prediction →
-                </a>
-
-            </div>
-
-        </section>
-
-        <!-- STATISTICS -->
-
-        <section class="stats">
-
-            <div class="stat-card">
-
-                <div class="stat-icon purple">📊</div>
-
-                <p>TOTAL PREDICTIONS</p>
-
-                <h2>{{ total_predictions|default(0) }}</h2>
-
-                <small>Your prediction records</small>
-
-            </div>
-
-            <div class="stat-card">
-
-                <div class="stat-icon blue">🎓</div>
-
-                <p>ACCOUNT TYPE</p>
-
-                <h2 style="font-size:21px;">Student</h2>
-
-                <small>Your StudentAI account</small>
-
-            </div>
-
-            <div class="stat-card">
-
-                <div class="stat-icon green">●</div>
-
-                <p>SYSTEM STATUS</p>
-
-                <h2 style="color:#16a36a;font-size:21px;">Active</h2>
-
-                <small>Dashboard is available</small>
-
-            </div>
-
-        </section>
-
-        <!-- LATEST PREDICTION -->
-
-        <section class="section-card">
-
-            <div class="section-heading">
-                <h2>📊 Latest Performance Prediction</h2>
-                <span>Academic Overview</span>
-            </div>
-
-            {% if latest %}
-
-            <div class="prediction-box">
-
-                <div class="performance-box">
-
-                    <small>YOUR LATEST PREDICTED PERFORMANCE</small>
-
-                    <h2>{{ latest['performance'] }}</h2>
-
-                    <p>
-                        Your latest academic performance category
-                        generated by the prediction system.
-                    </p>
-
-                </div>
-
-                <div class="detail-grid">
-
-                    <div class="detail-item">
-                        <small>Attendance</small>
-                        <strong>{{ latest['attendance'] }}%</strong>
-                    </div>
-
-                    <div class="detail-item">
-                        <small>Study Hours</small>
-                        <strong>{{ latest['study_hours'] }}</strong>
-                    </div>
-
-                    <div class="detail-item">
-                        <small>Previous Marks</small>
-                        <strong>{{ latest['previous_marks'] }}%</strong>
-                    </div>
-
-                    <div class="detail-item">
-                        <small>Assignments</small>
-                        <strong>{{ latest['assignments'] }}%</strong>
-                    </div>
-
-                </div>
-
-            </div>
-
-            {% else %}
-
-            <div class="empty-state">
-
-                <div>📚</div>
-
-                <h3>No Prediction Yet</h3>
-
-                <p>
-                    Generate your first academic performance prediction.
-                </p>
-
-                <a href="{{ url_for('prediction') }}" class="primary-btn">
-                    Start Prediction →
-                </a>
-
-            </div>
-
-            {% endif %}
-
-        </section>
-
-        <!-- PERFORMANCE IMPROVEMENT TRACKER -->
-
-        {% if tracker %}
-
-        <section class="section-card">
-
-            <div class="section-heading">
-                <h2>📈 Performance Improvement Tracker</h2>
-                <span>Latest two records</span>
-            </div>
-
-            <div class="tracker-grid">
-
-                <div class="tracker-item">
-
-                    <small>Previous Marks Change</small>
-
-                    <strong
-                        class="{% if tracker.marks_change > 0 %}positive{% elif tracker.marks_change < 0 %}negative{% else %}neutral{% endif %}">
-                        {{ "%+.2f"|format(tracker.marks_change) }}%
-                    </strong>
-
-                </div>
-
-                <div class="tracker-item">
-
-                    <small>Attendance Change</small>
-
-                    <strong
-                        class="{% if tracker.attendance_change > 0 %}positive{% elif tracker.attendance_change < 0 %}negative{% else %}neutral{% endif %}">
-                        {{ "%+.2f"|format(tracker.attendance_change) }}%
-                    </strong>
-
-                </div>
-
-                <div class="tracker-item">
-
-                    <small>Study Hours Change</small>
-
-                    <strong
-                        class="{% if tracker.study_change > 0 %}positive{% elif tracker.study_change < 0 %}negative{% else %}neutral{% endif %}">
-                        {{ "%+.2f"|format(tracker.study_change) }} hours
-                    </strong>
-
-                </div>
-
-                <div class="tracker-item">
-
-                    <small>Assignments Change</small>
-
-                    <strong
-                        class="{% if tracker.assignments_change > 0 %}positive{% elif tracker.assignments_change < 0 %}negative{% else %}neutral{% endif %}">
-                        {{ "%+.2f"|format(tracker.assignments_change) }}%
-                    </strong>
-
-                </div>
-
-            </div>
-
-            <p class="tracker-note">
-                Comparison is based on the input values from your two latest
-                prediction records. Changes in these inputs do not necessarily
-                prove an improvement in actual academic results.
+            <p>
+                Welcome to EduPredict. Keep learning, track your progress
+                and explore your academic performance.
             </p>
 
-        </section>
+            <a href="{{ url_for('prediction') }}"
+               class="welcome-btn">
+                Start New Prediction
+                <span>→</span>
+            </a>
+        </div>
 
-        {% endif %}
+        <div class="welcome-illustration">
+            <div class="welcome-circle">
+                <div class="welcome-cap">🎓</div>
+            </div>
+            <div class="welcome-small-circle">✦</div>
+        </div>
 
-        <!-- EXPLORE DASHBOARD -->
+    </div>
 
-        <section class="section-card">
 
-            <div class="section-heading">
-                <h2>🚀 Explore Your Dashboard</h2>
-                <span>Quick Access</span>
+    <!-- Section Heading -->
+    <div class="dashboard-section-heading">
+        <div>
+            <span class="section-label">YOUR LEARNING SPACE</span>
+            <h2>Explore Your Dashboard</h2>
+            <p>Everything you need to manage your student account.</p>
+        </div>
+    </div>
+
+
+    <!-- Dashboard Feature Cards -->
+    <div class="dashboard-card-grid">
+
+        <div class="modern-dashboard-card prediction-card">
+            <div class="dashboard-card-icon">🎓</div>
+
+            <span class="card-number">01</span>
+
+            <h3>Performance Prediction</h3>
+
+            <p>
+                Estimate your academic performance using your study
+                details and learning information.
+            </p>
+
+            <a href="{{ url_for('prediction') }}" class="card-link">
+                Make Prediction <span>→</span>
+            </a>
+        </div>
+
+
+        <div class="modern-dashboard-card history-card">
+            <div class="dashboard-card-icon">📊</div>
+
+            <span class="card-number">02</span>
+
+            <h3>Prediction History</h3>
+
+            <p>
+                Explore your previous prediction records and
+                review your academic progress.
+            </p>
+
+            <a href="{{ url_for('history') }}" class="card-link">
+                View History <span>→</span>
+            </a>
+        </div>
+
+
+        <div class="modern-dashboard-card profile-card">
+            <div class="dashboard-card-icon">👤</div>
+
+            <span class="card-number">03</span>
+
+            <h3>Student Profile</h3>
+
+            <p>
+                View your student account details and
+                keep your personal information updated.
+            </p>
+
+            <a href="{{ url_for('profile') }}" class="card-link">
+                View Profile <span>→</span>
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- Quick Actions -->
+    <div class="dashboard-quick-section">
+
+        <div class="quick-section-heading">
+            <div>
+                <span class="section-label">QUICK ACCESS</span>
+                <h2>Manage Your Account</h2>
             </div>
 
-            <div class="explore-grid">
+            <span class="quick-heading-icon">✦</span>
+        </div>
 
-                <a href="{{ url_for('prediction') }}" class="explore-item">
+        <p class="quick-description">
+            Choose an action below to continue your learning journey.
+        </p>
 
-                    <div class="explore-icon">🤖</div>
+        <div class="dashboard-quick-actions">
 
-                    <h3>Predict Performance</h3>
+            <a href="{{ url_for('prediction') }}"
+               class="quick-action-btn primary-action">
+                <span class="quick-icon">✚</span>
+                <span>Start Prediction</span>
+                <span class="quick-arrow">→</span>
+            </a>
 
-                    <p>
-                        Enter your academic details and generate a prediction.
-                    </p>
+            <a href="{{ url_for('history') }}"
+               class="quick-action-btn">
+                <span class="quick-icon">◷</span>
+                <span>View History</span>
+                <span class="quick-arrow">→</span>
+            </a>
 
-                </a>
+            <a href="{{ url_for('profile') }}"
+               class="quick-action-btn">
+                <span class="quick-icon">♙</span>
+                <span>My Profile</span>
+                <span class="quick-arrow">→</span>
+            </a>
 
-                <a href="{{ url_for('history') }}" class="explore-item">
+            <a href="{{ url_for('edit_profile') }}"
+               class="quick-action-btn">
+                <span class="quick-icon">✎</span>
+                <span>Edit Profile</span>
+                <span class="quick-arrow">→</span>
+            </a>
 
-                    <div class="explore-icon">📋</div>
+        </div>
 
-                    <h3>Prediction History</h3>
+    </div>
 
-                    <p>
-                        Review your previous performance predictions.
-                    </p>
 
-                </a>
+    <!-- Bottom Message -->
+    <div class="dashboard-bottom-note">
+        <div class="note-icon">💡</div>
 
-                <a href="{{ url_for('analytics') }}" class="explore-item">
+        <div>
+            <h3>Keep Moving Forward!</h3>
+            <p>
+                Every step in learning brings you closer to your goals.
+                Stay consistent and keep improving.
+            </p>
+        </div>
+    </div>
 
-                    <div class="explore-icon">📈</div>
+</section>
 
-                    <h3>View Analytics</h3>
-
-                    <p>
-                        Explore your academic data and performance insights.
-                    </p>
-
-                </a>
-
-            </div>
-
-        </section>
-
-        <!-- FOOTER -->
-
-        <footer class="footer">
-            © 2026 StudentAI | Student Performance Prediction System
-        </footer>
-
-    </main>
-
-</body>
-
-</html>
+{% endblock %}
