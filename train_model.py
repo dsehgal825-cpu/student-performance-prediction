@@ -1,105 +1,61 @@
 
-import csv
 import os
-import pickle
-import math
-import random
-from collections import Counter
+import joblib
+import numpy as np
+
+from sklearn.ensemble import RandomForestRegressor
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-DATA_PATH = os.path.join(BASE_DIR, "dataset", "student_data.csv")
-MODEL_DIR = os.path.join(BASE_DIR, "models")
+MODEL_DIR = os.path.join(BASE_DIR, "model")
 
 os.makedirs(MODEL_DIR, exist_ok=True)
 
-# Read dataset
-X = []
-y = []
+# Demonstration dataset
+# Study Hours, Attendance, Previous Marks
 
-with open(DATA_PATH, "r", newline="") as file:
-    reader = csv.DictReader(file)
+X = np.array([
+    [1, 40, 30],
+    [2, 50, 40],
+    [3, 60, 45],
+    [4, 65, 50],
+    [5, 70, 60],
+    [6, 75, 65],
+    [7, 80, 70],
+    [8, 85, 75],
+    [9, 90, 80],
+    [10, 95, 90],
+    [2, 60, 35],
+    [4, 70, 55],
+    [6, 80, 60],
+    [8, 90, 85],
+    [3, 75, 65],
+    [5, 85, 70],
+    [7, 90, 80],
+    [9, 95, 90],
+    [1, 45, 35],
+    [10, 98, 95]
+])
 
-    for row in reader:
-        features = [
-            float(row["attendance"]) / 100,
-            float(row["study_hours"]) / 24,
-            float(row["previous_marks"]) / 100,
-            float(row["assignments"]) / 100
-        ]
+y = np.array([
+    30, 38, 45, 50, 60,
+    65, 72, 78, 85, 94,
+    40, 55, 65, 88, 62,
+    72, 82, 92, 32, 97
+])
 
-        X.append(features)
-        y.append(row["performance"])
-
-
-# KNN prediction algorithm
-def predict_knn(train_X, train_y, sample, k=3):
-
-    distances = []
-
-    for features, label in zip(train_X, train_y):
-
-        distance = math.sqrt(
-            sum((a - b) ** 2 for a, b in zip(features, sample))
-        )
-
-        distances.append((distance, label))
-
-    distances.sort(key=lambda item: item[0])
-
-    nearest = [label for _, label in distances[:k]]
-
-    return Counter(nearest).most_common(1)[0][0]
-
-
-# Split data for testing
-random.seed(42)
-
-indices_by_class = {}
-
-for i, label in enumerate(y):
-    indices_by_class.setdefault(label, []).append(i)
-
-test_indices = []
-
-for indices in indices_by_class.values():
-    random.shuffle(indices)
-    test_indices.append(indices[0])
-
-train_indices = [
-    i for i in range(len(X)) if i not in test_indices
-]
-
-train_X = [X[i] for i in train_indices]
-train_y = [y[i] for i in train_indices]
-
-correct = 0
-
-for i in test_indices:
-    prediction = predict_knn(train_X, train_y, X[i])
-    if prediction == y[i]:
-        correct += 1
-
-accuracy = correct / len(test_indices) * 100
-
-print("KNN Model Training Successful!")
-print("Test Accuracy:", round(accuracy, 2), "%")
-
-
-# Train final model using complete dataset
-model = {
-    "algorithm": "K-Nearest Neighbors",
-    "X": X,
-    "y": y,
-    "k": 3
-}
-
-MODEL_PATH = os.path.join(
-    MODEL_DIR, "student_performance_model.pkl"
+model = RandomForestRegressor(
+    n_estimators=100,
+    random_state=42
 )
 
-with open(MODEL_PATH, "wb") as file:
-    pickle.dump(model, file)
+model.fit(X, y)
 
-print("Final model saved successfully!")
-print("Model location:", MODEL_PATH)
+model_path = os.path.join(
+    MODEL_DIR,
+    "student_model.pkl"
+)
+
+joblib.dump(model, model_path)
+
+print("Model training completed!")
+print("Model saved successfully:", model_path)
