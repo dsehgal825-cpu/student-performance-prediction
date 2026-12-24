@@ -1,4 +1,3 @@
-
 import os
 import hmac
 import sqlite3
@@ -136,6 +135,11 @@ def create_table():
             idx_predictions_student
             ON predictions(student_id)
         """)
+
+
+# Gunicorn imports app.py, so initialize tables here too.
+# IF NOT EXISTS keeps existing tables and their data safe.
+create_table()
 
 
 # =====================================================
@@ -480,9 +484,7 @@ def edit_profile():
         "edit_profile.html",
         student=student
     )
-
-
-# =====================================================
+    # =====================================================
 # 12. PERFORMANCE PREDICTION
 # =====================================================
 
@@ -864,9 +866,7 @@ def download_latest_pdf():
             prediction_id=record["id"]
         )
     )
-
-
-# =====================================================
+    # =====================================================
 # 18. LOGOUT
 # =====================================================
 
@@ -1123,6 +1123,7 @@ if __name__ == "__main__":
 
     try:
 
+        # Safe to call again because tables use IF NOT EXISTS.
         create_table()
 
         print("\n" + "=" * 50)
