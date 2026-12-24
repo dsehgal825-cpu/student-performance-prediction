@@ -1,624 +1,572 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Performance Prediction | EduPredict</title>
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-        }
-
-        body {
-            background: #f4f5fb;
-            color: #252542;
-        }
-
-        .layout {
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* SIDEBAR */
-
-        .sidebar {
-            width: 250px;
-            background: linear-gradient(180deg, #21154f, #392477);
-            color: white;
-            padding: 30px 20px;
-            position: fixed;
-            height: 100vh;
-        }
-
-        .logo {
-            font-size: 25px;
-            font-weight: 800;
-            margin-bottom: 45px;
-        }
-
-        .logo span {
-            color: #bda7ff;
-        }
-
-        .nav-links {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .nav-links a {
-            text-decoration: none;
-            color: #ddd6f5;
-            padding: 14px 16px;
-            border-radius: 12px;
-            transition: 0.3s;
-            font-size: 15px;
-        }
-
-        .nav-links a:hover,
-        .nav-links a.active {
-            background: #7053c9;
-            color: white;
-        }
-
-        /* MAIN CONTENT */
-
-        .main {
-            margin-left: 250px;
-            width: calc(100% - 250px);
-            padding: 35px;
-        }
-
-        .topbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            gap: 15px;
-        }
-
-        .topbar h1 {
-            font-size: 27px;
-            color: #29204f;
-        }
-
-        .topbar p {
-            color: #777;
-            margin-top: 5px;
-        }
-
-        .user {
-            background: white;
-            padding: 12px 18px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-        }
-
-        /* HERO */
-
-        .hero {
-            background: linear-gradient(120deg, #5738a8, #8770e8);
-            padding: 30px;
-            border-radius: 20px;
-            color: white;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 25px rgba(83, 55, 163, 0.18);
-        }
-
-        .hero h2 {
-            font-size: 25px;
-            margin-bottom: 10px;
-        }
-
-        .hero p {
-            color: #eee8ff;
-            line-height: 1.6;
-        }
-
-        /* FORM CARD */
-
-        .content-card {
-            background: white;
-            padding: 30px;
-            border-radius: 20px;
-            box-shadow: 0 5px 25px rgba(30, 25, 70, 0.06);
-            margin-bottom: 30px;
-        }
-
-        .section-title {
-            font-size: 21px;
-            margin-bottom: 8px;
-            color: #30215f;
-        }
-
-        .section-description {
-            color: #85839a;
-            font-size: 14px;
-            margin-bottom: 25px;
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 22px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .form-group label {
-            font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 9px;
-            color: #393454;
-        }
-
-        .form-group input {
-            padding: 14px;
-            border: 1px solid #dedbea;
-            border-radius: 11px;
-            outline: none;
-            font-size: 15px;
-            width: 100%;
-            transition: 0.3s;
-        }
-
-        .form-group input:focus {
-            border-color: #7955d6;
-            box-shadow: 0 0 0 3px rgba(121, 85, 214, 0.12);
-        }
-
-        .form-group small {
-            color: #999;
-            margin-top: 7px;
-            font-size: 12px;
-        }
-
-        .submit-btn {
-            width: 100%;
-            margin-top: 28px;
-            padding: 15px;
-            background: linear-gradient(120deg, #5d3bb2, #8767e9);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: 0.3s;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 18px rgba(93, 59, 178, 0.25);
-        }
-
-        /* RESULT */
-
-        .result {
-            margin-top: 25px;
-            padding: 25px;
-            border-radius: 16px;
-            background: #f1edff;
-            border: 1px solid #ded4ff;
-            text-align: center;
-        }
-
-        .result-icon {
-            font-size: 35px;
-            margin-bottom: 10px;
-        }
-
-        .result h3 {
-            color: #4b3291;
-            margin-bottom: 10px;
-        }
-
-        .result p {
-            font-size: 23px;
-            font-weight: 800;
-            color: #6847c1;
-        }
-
-        /* SUGGESTIONS */
-
-        .suggestions-box {
-            margin-top: 25px;
-            padding: 25px;
-            background: #f6f2ff;
-            border: 1px solid #e3d8ff;
-            border-radius: 18px;
-        }
-
-        .suggestions-box h3 {
-            color: #5838a6;
-            font-size: 21px;
-            margin-bottom: 10px;
-        }
-
-        .suggestion-subtitle {
-            color: #77718a;
-            margin-bottom: 20px;
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-        .suggestion-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 13px;
-            background: white;
-            padding: 17px;
-            margin-bottom: 12px;
-            border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(40, 20, 90, 0.04);
-        }
-
-        .suggestion-icon {
-            font-size: 23px;
-        }
-
-        .suggestion-item p {
-            color: #45415b;
-            line-height: 1.6;
-            font-size: 14px;
-        }
-
-        .suggestion-note {
-            color: #888;
-            font-size: 12px;
-            margin-top: 15px;
-            line-height: 1.5;
-        }
-
-        /* FLASH MESSAGES */
-
-        .flash-message {
-            padding: 14px 18px;
-            margin-bottom: 15px;
-            border-radius: 10px;
-            background: #fff0f0;
-            color: #b42318;
-            font-size: 14px;
-        }
-
-        .flash-message.success {
-            background: #e9f9ef;
-            color: #18733c;
-        }
-
-        /* FOOTER */
-
-        .footer {
-            text-align: center;
-            color: #999;
-            font-size: 13px;
-            padding: 20px 0;
-        }
-
-        /* RESPONSIVE */
-
-        @media(max-width: 850px) {
-
-            .sidebar {
-                width: 200px;
-            }
-
-            .main {
-                margin-left: 200px;
-                width: calc(100% - 200px);
-                padding: 22px;
-            }
-        }
-
-        @media(max-width: 650px) {
-
-            .layout {
-                display: block;
-            }
-
-            .sidebar {
-                position: relative;
-                width: 100%;
-                height: auto;
-                padding: 18px;
-            }
-
-            .logo {
-                margin-bottom: 15px;
-            }
-
-            .nav-links {
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 6px;
-            }
-
-            .nav-links a {
-                padding: 10px;
-                font-size: 12px;
-            }
-
-            .main {
-                margin-left: 0;
-                width: 100%;
-                padding: 18px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .topbar {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-
-            .hero {
-                padding: 22px;
-            }
-
-            .content-card {
-                padding: 20px;
-            }
-        }
-    </style>
-</head>
-
-<body>
-
-    <div class="layout">
-
-        <!-- SIDEBAR -->
-
-        <aside class="sidebar">
-
-            <div class="logo">
-                Edu<span>Predict</span>
+
+{% extends "base.html" %}
+
+{% block title %}Prediction | Student Performance Prediction{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* =====================================
+   MAIN PAGE
+===================================== */
+
+.prediction-page {
+    min-height: 85vh;
+    padding: 50px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background:
+        radial-gradient(circle at 10% 10%, #263f70 0, transparent 40%),
+        radial-gradient(circle at 90% 90%, #172554 0, transparent 40%),
+        linear-gradient(135deg, #07152e, #0b1f42, #142b52);
+}
+
+/* =====================================
+   PREDICTION CARD
+===================================== */
+
+.prediction-card {
+    width: 100%;
+    max-width: 650px;
+    padding: 42px 48px;
+
+    background: #ffffff;
+    border: 1px solid rgba(255,255,255,0.8);
+    border-radius: 25px;
+
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+
+    box-sizing: border-box;
+    animation: cardAppear 0.6s ease;
+}
+
+@keyframes cardAppear {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =====================================
+   HEADER
+===================================== */
+
+.prediction-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.prediction-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 21px;
+    color: white;
+    font-size: 30px;
+
+    background: linear-gradient(135deg, #2563eb, #9333ea);
+
+    box-shadow: 0 9px 22px rgba(99,102,241,0.30);
+}
+
+.prediction-header h2 {
+    color: #25245a;
+    font-size: 29px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 0 0 10px;
+}
+
+.prediction-header p {
+    color: #85859b;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* =====================================
+   FORM FIELDS
+===================================== */
+
+.prediction-field {
+    margin-bottom: 23px;
+}
+
+.prediction-field label {
+    display: block;
+    color: #303052;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.prediction-input-wrap {
+    position: relative;
+}
+
+.prediction-input-wrap .field-icon {
+    position: absolute;
+    left: 17px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 19px;
+    pointer-events: none;
+}
+
+.prediction-input-wrap input {
+    display: block;
+    width: 100%;
+    height: 58px;
+
+    padding: 0 16px 0 52px;
+
+    border: 1.5px solid #e2e0f2;
+    border-radius: 13px;
+
+    background: #f8f9ff;
+    color: #28264e;
+
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+
+    transition: all 0.25s ease;
+}
+
+.prediction-input-wrap input:focus {
+    border-color: #7055dc;
+    background: #ffffff;
+
+    box-shadow: 0 0 0 4px rgba(112,85,220,0.12);
+}
+
+.prediction-input-wrap input::placeholder {
+    color: #aaa9ba;
+}
+
+.prediction-hint {
+    color: #9291a5;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+/* =====================================
+   SUBMIT BUTTON
+===================================== */
+
+.prediction-submit {
+    display: block;
+    width: 100%;
+    min-height: 58px;
+    margin-top: 12px;
+
+    border: none;
+    border-radius: 14px;
+
+    background: linear-gradient(110deg, #3730d9, #6d28d9, #9333ea);
+
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 750;
+
+    cursor: pointer;
+
+    box-shadow: 0 9px 22px rgba(99,72,205,0.28);
+
+    transition: all 0.25s ease;
+}
+
+.prediction-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 27px rgba(99,72,205,0.35);
+}
+
+.prediction-submit:active {
+    transform: scale(0.98);
+}
+
+/* =====================================
+   DASHBOARD LINK
+===================================== */
+
+.prediction-back {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.prediction-back a {
+    color: #6652c8;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.prediction-back a:hover {
+    color: #9333ea;
+    text-decoration: underline;
+}
+
+/* =====================================
+   FLASH MESSAGES
+===================================== */
+
+.prediction-card .alert {
+    padding: 13px 16px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+/* =====================================
+   TABLET VIEW
+===================================== */
+
+@media screen and (min-width: 601px) and (max-width: 900px) {
+
+    .prediction-page {
+        padding: 35px 20px;
+    }
+
+    .prediction-card {
+        max-width: 580px;
+        padding: 38px 35px;
+    }
+}
+
+/* =====================================
+   MOBILE VIEW
+===================================== */
+
+@media screen and (max-width: 600px) {
+
+    .prediction-page {
+        min-height: 100vh;
+        padding: 25px 13px 35px;
+
+        background:
+            radial-gradient(
+                circle at 15% 5%,
+                rgba(59,130,246,0.35),
+                transparent 35%
+            ),
+            radial-gradient(
+                circle at 90% 90%,
+                rgba(124,58,237,0.30),
+                transparent 35%
+            ),
+            linear-gradient(
+                145deg,
+                #06142e,
+                #0b1e45,
+                #142d59
+            );
+    }
+
+    .prediction-card {
+        width: 100%;
+        max-width: 430px;
+
+        padding: 28px 20px 25px;
+
+        border-radius: 24px;
+
+        background: linear-gradient(
+            145deg,
+            #ffffff,
+            #f6f7ff
+        );
+
+        box-shadow: 0 18px 42px rgba(0,0,0,0.30);
+    }
+
+    .prediction-header {
+        margin-bottom: 26px;
+    }
+
+    .prediction-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 20px;
+        font-size: 27px;
+        margin-bottom: 16px;
+    }
+
+    .prediction-header h2 {
+        font-size: 23px;
+        line-height: 1.35;
+        color: #101d4a;
+    }
+
+    .prediction-header p {
+        font-size: 13px;
+        line-height: 1.6;
+        color: #747b98;
+    }
+
+    .prediction-field {
+        margin-bottom: 20px;
+    }
+
+    .prediction-field label {
+        font-size: 13px;
+        color: #172554;
+        margin-bottom: 8px;
+    }
+
+    .prediction-input-wrap input {
+        height: 55px;
+        padding-left: 48px;
+
+        border-radius: 13px;
+        background: #f3f5ff;
+        border-color: #dce1fa;
+
+        font-size: 14px;
+    }
+
+    .prediction-input-wrap .field-icon {
+        left: 14px;
+        font-size: 18px;
+    }
+
+    .prediction-hint {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .prediction-submit {
+        min-height: 56px;
+        margin-top: 9px;
+
+        border-radius: 14px;
+        font-size: 14px;
+    }
+
+    .prediction-back {
+        margin-top: 22px;
+    }
+
+    .prediction-back a {
+        font-size: 13px;
+    }
+}
+
+/* =====================================
+   SMALL PHONE VIEW
+===================================== */
+
+@media screen and (max-width: 380px) {
+
+    .prediction-page {
+        padding: 18px 10px 25px;
+    }
+
+    .prediction-card {
+        padding: 24px 16px 22px;
+        border-radius: 21px;
+    }
+
+    .prediction-header h2 {
+        font-size: 21px;
+    }
+
+    .prediction-header p {
+        font-size: 12px;
+    }
+
+    .prediction-input-wrap input {
+        height: 52px;
+        font-size: 13px;
+    }
+
+    .prediction-submit {
+        font-size: 13px;
+    }
+}
+
+</style>
+
+
+<!-- =====================================
+     PREDICTION PAGE CONTENT
+===================================== -->
+
+<div class="prediction-page">
+
+    <div class="prediction-card">
+
+        <!-- HEADER -->
+
+        <div class="prediction-header">
+
+            <div class="prediction-icon">
+                ✦
             </div>
 
-            <nav class="nav-links">
+            <h2>
+                Student Performance Prediction
+            </h2>
 
-                <a href="{{ url_for('dashboard') }}">
-                    🏠 Dashboard
-                </a>
+            <p>
+                Enter your academic details below.
+                Let AI predict your performance.
+            </p>
 
-                <a href="{{ url_for('prediction') }}" class="active">
-                    🎯 Prediction
-                </a>
-
-                <a href="{{ url_for('history') }}">
-                    📚 History
-                </a>
-
-                <a href="{{ url_for('analytics') }}">
-                    📊 Analytics
-                </a>
-
-                <a href="{{ url_for('download_report') }}">
-                    📥 Download Report
-                </a>
-
-                <a href="{{ url_for('logout') }}">
-                    🚪 Logout
-                </a>
-
-            </nav>
-
-        </aside>
+        </div>
 
 
-        <!-- MAIN -->
+        <!-- FLASH MESSAGES -->
 
-        <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
 
-            <div class="topbar">
+            {% if messages %}
 
-                <div>
-                    <h1>Performance Prediction</h1>
-                    <p>Analyze your academic performance</p>
-                </div>
+                {% for category, message in messages %}
 
-                <div class="user">
-                    👤 {{ session.get('name', 'Student') }}
-                </div>
-
-            </div>
-
-
-            <!-- HERO -->
-
-            <section class="hero">
-
-                <h2>Predict. Improve. Succeed. 🚀</h2>
-
-                <p>
-                    Enter your academic details to get your
-                    performance prediction and personalized
-                    improvement recommendations.
-                </p>
-
-            </section>
-
-
-            <!-- FLASH MESSAGES -->
-
-            {% with messages = get_flashed_messages(with_categories=true) %}
-
-            {% for category, message in messages %}
-
-            <div class="flash-message {{ category }}">
-                {{ message }}
-            </div>
-
-            {% endfor %}
-
-            {% endwith %}
-
-
-            <!-- PREDICTION FORM -->
-
-            <section class="content-card">
-
-                <h2 class="section-title">
-                    Enter Academic Details
-                </h2>
-
-                <p class="section-description">
-                    Fill in all four fields to generate your prediction.
-                </p>
-
-
-                <form method="POST" action="{{ url_for('prediction') }}">
-
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-                    <div class="form-grid">
-
-                        <div class="form-group">
-
-                            <label for="attendance">
-                                Attendance Percentage (%)
-                            </label>
-
-                            <input type="number" id="attendance" name="attendance" min="0" max="100" step="any"
-                                placeholder="Example: 85" required>
-
-                            <small>Enter a value between 0 and 100.</small>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="study_hours">
-                                Daily Study Hours
-                            </label>
-
-                            <input type="number" id="study_hours" name="study_hours" min="0" max="24" step="any"
-                                placeholder="Example: 4" required>
-
-                            <small>Enter your average daily study hours.</small>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="previous_marks">
-                                Previous Marks (%)
-                            </label>
-
-                            <input type="number" id="previous_marks" name="previous_marks" min="0" max="100" step="any"
-                                placeholder="Example: 75" required>
-
-                            <small>Enter your previous academic marks.</small>
-
-                        </div>
-
-
-                        <div class="form-group">
-
-                            <label for="assignments">
-                                Assignment Completion (%)
-                            </label>
-
-                            <input type="number" id="assignments" name="assignments" min="0" max="100" step="any"
-                                placeholder="Example: 90" required>
-
-                            <small>Enter your assignment completion percentage.</small>
-
-                        </div>
-
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
                     </div>
 
+                {% endfor %}
 
-                    <button type="submit" class="submit-btn">
-                        🚀 Generate Prediction
-                    </button>
+            {% endif %}
 
-                </form>
-
-
-                <!-- PREDICTION RESULT -->
-
-                {% if prediction or result %}
-
-                <div class="result">
-
-                    <div class="result-icon">
-                        🎯
-                    </div>
-
-                    <h3>Your Performance Prediction</h3>
-
-                    <p>{{ prediction or result }}</p>
-
-                </div>
-
-                {% endif %}
+        {% endwith %}
 
 
-                <!-- PERSONALIZED SUGGESTIONS -->
+        <!-- PREDICTION FORM -->
 
-                {% if suggestions %}
+        <form method="POST" action="{{ url_for('prediction') }}">
 
-                <div class="suggestions-box">
+            <!-- STUDY HOURS -->
 
-                    <h3>
-                        🤖 Personalized Improvement Suggestions
-                    </h3>
+            <div class="prediction-field">
 
-                    <p class="suggestion-subtitle">
-                        Based on your academic details, here are
-                        some recommendations to help improve
-                        your learning and performance.
-                    </p>
+                <label for="study_hours">
+                    Daily Study Hours
+                </label>
 
-                    {% for suggestion in suggestions %}
+                <div class="prediction-input-wrap">
 
-                    <div class="suggestion-item">
+                    <span class="field-icon">📚</span>
 
-                        <span class="suggestion-icon">
-                            💡
-                        </span>
-
-                        <p>
-                            {{ suggestion }}
-                        </p>
-
-                    </div>
-
-                    {% endfor %}
-
-                    <p class="suggestion-note">
-                        These are input-based study recommendations.
-                        Your actual academic progress may vary.
-                    </p>
+                    <input
+                        type="number"
+                        id="study_hours"
+                        name="study_hours"
+                        min="0"
+                        max="24"
+                        step="0.5"
+                        placeholder="Enter study hours"
+                        required
+                    >
 
                 </div>
 
-                {% endif %}
+                <div class="prediction-hint">
+                    Enter your daily study hours (0–24).
+                </div>
 
-            </section>
-
-
-            <div class="footer">
-                © 2026 EduPredict | Student Performance Prediction System
             </div>
 
-        </main>
+
+            <!-- ATTENDANCE -->
+
+            <div class="prediction-field">
+
+                <label for="attendance">
+                    Attendance (%)
+                </label>
+
+                <div class="prediction-input-wrap">
+
+                    <span class="field-icon">📅</span>
+
+                    <input
+                        type="number"
+                        id="attendance"
+                        name="attendance"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        placeholder="Enter attendance percentage"
+                        required
+                    >
+
+                </div>
+
+                <div class="prediction-hint">
+                    Enter your attendance percentage (0–100).
+                </div>
+
+            </div>
+
+
+            <!-- PREVIOUS MARKS -->
+
+            <div class="prediction-field">
+
+                <label for="previous_marks">
+                    Previous Marks (%)
+                </label>
+
+                <div class="prediction-input-wrap">
+
+                    <span class="field-icon">🎓</span>
+
+                    <input
+                        type="number"
+                        id="previous_marks"
+                        name="previous_marks"
+                        min="0"
+                        max="100"
+                        step="0.1"
+                        placeholder="Enter previous marks"
+                        required
+                    >
+
+                </div>
+
+                <div class="prediction-hint">
+                    Enter your previous academic marks (0–100).
+                </div>
+
+            </div>
+
+
+            <!-- SUBMIT BUTTON -->
+
+            <button type="submit" class="prediction-submit">
+                ✨ Predict My Performance
+            </button>
+
+        </form>
+
+
+        <!-- BACK TO DASHBOARD -->
+
+        <div class="prediction-back">
+
+            <a href="{{ url_for('dashboard') }}">
+                ← Back to Dashboard
+            </a>
+
+        </div>
 
     </div>
 
-</body>
+</div>
 
-</html>
+{% endblock %}
