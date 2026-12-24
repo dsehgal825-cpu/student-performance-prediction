@@ -1,6 +1,10 @@
+
 Flask
-Flask-WTF
-Werkzeug
-gunicorn
-scikit-learn
 numpy
+scikit-learn
+joblib
+openpyxl
+reportlab
+pandas
+python-dotenv
+gunicorn
